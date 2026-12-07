@@ -20,6 +20,7 @@ import {
 } from '../repositories/transaction.repository.js';
 import { AppError } from '../utils/AppError.js';
 import { budgetService } from './budget.service.js';
+import { invalidateAnalytics } from './cache.service.js';
 import type { ITransaction } from '../models/Transaction.model.js';
 import type {
   CreateTransactionInput,
@@ -74,6 +75,8 @@ export class TransactionService {
     });
 
     await this.checkBudgetAlert(userId, transaction);
+    // The dashboard refetches right after a save, so clear before returning.
+    await invalidateAnalytics(userId);
     return transaction;
   }
 
@@ -131,6 +134,7 @@ export class TransactionService {
     }
 
     await this.checkBudgetAlert(userId, transaction);
+    await invalidateAnalytics(userId);
     return transaction;
   }
 
@@ -142,6 +146,8 @@ export class TransactionService {
     if (!deleted) {
       throw new AppError('Transaction not found', 404);
     }
+
+    await invalidateAnalytics(userId);
   }
 }
 

@@ -23,6 +23,7 @@ import { TransactionRepository } from '../repositories/transaction.repository.js
 import { RecurringTransactionRepository } from '../repositories/recurring.repository.js';
 import { nextRunDate } from '../services/recurring.service.js';
 import { budgetService } from '../services/budget.service.js';
+import { invalidateAnalytics } from '../services/cache.service.js';
 import { logger } from '../config/logger.js';
 
 const recurringRepository = new RecurringTransactionRepository();
@@ -80,6 +81,9 @@ export async function processDueRecurring(now = new Date()): Promise<number> {
           description: rule.description,
           date: dueDate,
         });
+
+        // The user's dashboard is stale the moment a bill is posted.
+        await invalidateAnalytics(userId);
 
         created += 1;
 

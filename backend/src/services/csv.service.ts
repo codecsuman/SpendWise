@@ -28,6 +28,7 @@ import { createTransactionSchema } from '../validators/transaction.validator.js'
 import type { ImportCsvInput } from '../validators/csv.validator.js';
 import type { TransactionType } from '../models/Transaction.model.js';
 import { budgetService } from './budget.service.js';
+import { invalidateAnalytics } from './cache.service.js';
 
 const PREVIEW_ROWS = 10;
 
@@ -466,6 +467,10 @@ export class CsvService {
     }
 
     await this.checkImportedBudgetAlerts(userId, rowsToInsert);
+
+    // One import can touch many months, so wipe every cached answer this
+    // user has instead of trying to work out which keys changed.
+    if (imported > 0) await invalidateAnalytics(userId);
 
     return {
       imported,

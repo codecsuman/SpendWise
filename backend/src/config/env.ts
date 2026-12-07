@@ -40,6 +40,9 @@ interface EnvConfig {
   // Database
   MONGODB_URI: string       // MongoDB connection string
 
+  // Redis (optional — app works without it)
+  REDIS_URL?: string        // e.g. 'redis://localhost:6379'
+
   // JWT Authentication
   JWT_ACCESS_SECRET: string     // Secret for signing access tokens (min 32 chars)
   JWT_REFRESH_SECRET: string    // Secret for signing refresh tokens (min 32 chars)
@@ -98,6 +101,9 @@ export const env: EnvConfig = {
 
   // Database
   MONGODB_URI: process.env.MONGODB_URI!,    // Full MongoDB connection string
+
+  // Optional: leave blank to run without Redis caching.
+  REDIS_URL: process.env.REDIS_URL?.trim() || undefined,
 
   // JWT
   JWT_ACCESS_SECRET: process.env.JWT_ACCESS_SECRET!,      // Sign access tokens

@@ -7,11 +7,18 @@
 //   - money is rounded to 2 decimals, percentages to 1
 //   - savings can be negative (spent more than earned), and that is fine
 //
-// No caching yet. Redis (Phase 12) wraps this method later with cache-aside.
+// Redis cache-aside: a warm key skips all three aggregations. The cache is
+// optional and fails open, so MongoDB still answers when Redis is down.
 // ============================================================================
 
 import { AnalyticsRepository } from '../repositories/analytics.repository.js';
 import type { AnalyticsQuery } from '../validators/analytics.validator.js';
+import {
+  ANALYTICS_TTL_SECONDS,
+  analyticsCacheKey,
+  cacheGet,
+  cacheSet,
+} from './cache.service.js';
 
 const analyticsRepository = new AnalyticsRepository();
 
@@ -84,6 +91,13 @@ export class AnalyticsService {
     const month = query.date?.slice(0, 7) ?? query.month ?? currentMonth();
     const months = query.months;
 
+    // The resolved month (not the raw query) is part of the key, so a request
+    // sent after midnight on the 1st cannot read last month's entry.
+    const cacheKey = analyticsCacheKey(userId, month, months, query.date);
+
+    const cached = await cacheGet<AnalyticsOverview>(cacheKey);
+    if (cached) return cached;
+
     const range = monthRange(month);
     // A selected day narrows the summary. The trend still compares full months.
     const from = query.date ? new Date(`${query.date}T00:00:00.000Z`) : range.from;
@@ -125,7 +139,7 @@ export class AnalyticsService {
       });
     }
 
-    return {
+    const overview: AnalyticsOverview = {
       month,
       date: query.date,
       income,
@@ -135,6 +149,11 @@ export class AnalyticsService {
       categories: breakdown,
       trend,
     };
+
+    // Store the finished shape, not the raw rows, so a hit has zero work left.
+    await cacheSet(cacheKey, overview, ANALYTICS_TTL_SECONDS);
+
+    return overview;
   }
 }
 
