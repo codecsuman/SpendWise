@@ -1,6 +1,6 @@
 # SpendWise UI + CSS Style Guide
 
-**Updated** 2026-11-22
+**Updated** 2026-11-25
 
 **Stylesheet** `frontend/src/index.css`
 
@@ -51,6 +51,7 @@ The theme store writes semantic properties such as `--background`, `--card`, `--
 | Home | Sky blue |
 | Login | Fuchsia |
 | Register | Cyan |
+| Forgot password | Deep violet |
 | Dashboard | Indigo |
 | Transactions | Blue |
 | Categories | Orange |
@@ -80,6 +81,12 @@ An accent glow starts at the top left behind the content and fades across the sh
 | Loading | `terminal-status` provides terminal-style feedback for session checks and profile loading. |
 
 Use the semantic tokens when adding a component, particularly for foregrounds, surfaces, focus, shadows, and gaps. Check the component in light and dark modes as well as with a global accent and a changed interface size. Keep `auth-*` classes scoped to authentication screens.
+
+### Authentication controls
+
+- Use `EmailCodeInput` for signup, Profile email verification, and password reset. It accepts six digits and supports one-time-code autofill.
+- Use `SignupEmailCode` on both signup surfaces. Use `EmailVerificationCard` in Profile for existing accounts.
+- The recovery page at `/forgot-password` uses `surface-card`, `field-stack`, and shared form controls. It shows the code and password fields after the request, then a sign-in link after reset. A mobile Chrome check covered the flow with simulated email delivery.
 
 ## Original style notes
 
